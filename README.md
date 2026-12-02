@@ -1,5 +1,7 @@
 # Prestamos-grupo-cualquiera
 
+[![CI](https://github.com/RoierOc/Laboratorio_6_IngeSoft-II/actions/workflows/ci.yml/badge.svg)](https://github.com/RoierOc/Laboratorio_6_IngeSoft-II/actions/workflows/ci.yml)
+
 Laboratorio 6 de Ingeniería de Software II. Requiere JDK 17 o superior.
 
 | Pieza | Herramienta |
@@ -13,16 +15,15 @@ Laboratorio 6 de Ingeniería de Software II. Requiere JDK 17 o superior.
 Desde PowerShell, en la raíz del proyecto:
 
 ```powershell
-.\mvnw.cmd test
+.\mvnw.cmd -B verify
 .\mvnw.cmd clean jacoco:prepare-agent test jacoco:report
 ```
 
 Desde Linux o macOS, en la raíz del proyecto:
 
 ```bash
-./mvnw test
+./mvnw -B verify
 ./mvnw clean jacoco:prepare-agent test jacoco:report
 ```
 
 El reporte HTML se genera en `target/site/jacoco/index.html`.
-
