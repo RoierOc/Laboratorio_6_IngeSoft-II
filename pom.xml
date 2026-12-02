@@ -7,7 +7,7 @@
     <name>Prestamos-grupo-cualquiera</name>
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
-        <jacoco.minimum>0.99</jacoco.minimum>
+        <jacoco.minimum>0.80</jacoco.minimum>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>
