@@ -34,6 +34,13 @@ jobs:
           cache-dependency-path: ${{ inputs.medir_cache && format('{0}{1}{2}', 'pom.xml', fromJSON('"\n"'), '.mvn/wrapper/maven-wrapper.properties') || 'pom.xml' }}
       - name: Mostrar versión de Java
         run: java -version
+      - name: Mostrar enmascaramiento del valor de prueba
+        if: github.event_name == 'push' && matrix.java == '21'
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          test -n "$JWT_SECRET"
+          printf 'JWT_SECRET=%s\n' "$JWT_SECRET"
       - name: Ejecutar pruebas con Maven
         run: ./mvnw -B verify
       - name: Generar cobertura si falla la verificación
