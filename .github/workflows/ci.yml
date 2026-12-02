@@ -4,12 +4,53 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      medir_cache:
+        description: Desactivar la caché en el primer intento para medir su efecto
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: ${{ (!inputs.medir_cache || github.run_attempt != '1') && 'maven' || '' }}
+          cache-dependency-path: ${{ inputs.medir_cache && format('{0}{1}{2}', 'pom.xml', fromJSON('"\n"'), '.mvn/wrapper/maven-wrapper.properties') || 'pom.xml' }}
+      - name: Mostrar versión de Java
+        run: java -version
+      - name: Ejecutar pruebas con Maven
+        run: ./mvnw -B verify
+      - name: Generar cobertura si falla la verificación
+        if: failure()
+        run: ./mvnw -B jacoco:report
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reportes-java-${{ matrix.java }}-${{ github.run_attempt }}
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          if-no-files-found: warn
+
+  build:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,17 +61,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Ejecutar pruebas con Maven
-        run: ./mvnw -B verify
-      - name: Generar cobertura si falla la verificación
-        if: failure()
-        run: ./mvnw -B jacoco:report
-      - name: Publicar reportes
-        if: always()
-        uses: actions/upload-artifact@v7
+          cache: ${{ (!inputs.medir_cache || github.run_attempt != '1') && 'maven' || '' }}
+          cache-dependency-path: ${{ inputs.medir_cache && format('{0}{1}{2}', 'pom.xml', fromJSON('"\n"'), '.mvn/wrapper/maven-wrapper.properties') || 'pom.xml' }}
+      - name: Empaquetar la aplicación
+        run: ./mvnw -B -DskipTests package
+      - uses: actions/upload-artifact@v7
         with:
-          name: reportes
-          path: |
-            target/surefire-reports/
-            target/site/jacoco/
-          if-no-files-found: warn
+          name: aplicacion
+          path: target/*.jar
+          if-no-files-found: error
+          overwrite: true
