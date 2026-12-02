@@ -22,3 +22,15 @@ jobs:
           java-version: '21'
       - name: Ejecutar pruebas con Maven
         run: ./mvnw -B verify
+      - name: Generar cobertura si falla la verificación
+        if: failure()
+        run: ./mvnw -B jacoco:report
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reportes
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          if-no-files-found: warn

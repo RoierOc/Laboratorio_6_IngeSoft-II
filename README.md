@@ -16,14 +16,12 @@ Desde PowerShell, en la raíz del proyecto:
 
 ```powershell
 .\mvnw.cmd -B verify
-.\mvnw.cmd clean jacoco:prepare-agent test jacoco:report
 ```
 
 Desde Linux o macOS, en la raíz del proyecto:
 
 ```bash
 ./mvnw -B verify
-./mvnw clean jacoco:prepare-agent test jacoco:report
 ```
 
-El reporte HTML se genera en `target/site/jacoco/index.html`.
+La fase verify exige al menos 80 % de cobertura de líneas en el proyecto. El reporte HTML se genera en `target/site/jacoco/index.html`.
