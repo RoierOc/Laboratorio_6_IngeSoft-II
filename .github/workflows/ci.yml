@@ -46,6 +46,9 @@ jobs:
       - name: Generar cobertura si falla la verificación
         if: failure()
         run: ./mvnw -B jacoco:report
+      - name: Resumir pruebas y cobertura
+        if: always()
+        run: python3 .github/scripts/resumen_pruebas.py "Java ${{ matrix.java }}"
       - name: Publicar reportes
         if: always()
         uses: actions/upload-artifact@v7
