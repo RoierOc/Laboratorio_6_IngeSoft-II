@@ -3,9 +3,11 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>edu.unal</groupId>
     <artifactId>prestamos-grupo-cualquiera</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>${revision}</version>
     <name>Prestamos-grupo-cualquiera</name>
     <properties>
+        <!-- Versión de desarrollo; release.yml la reemplaza por la de la etiqueta con -Drevision -->
+        <revision>1.0-SNAPSHOT</revision>
         <maven.compiler.release>17</maven.compiler.release>
         <jacoco.minimum>0.80</jacoco.minimum>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
