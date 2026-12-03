@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+# Un push nuevo a la rama de un PR cancela la ejecución anterior de ese PR.
+# En main no se cancela nada: cada commit integrado conserva su resultado.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
